@@ -1,0 +1,434 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font-sans)}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-name{font-size:17px;font-weight:500;color:var(--color-text-primary);letter-spacing:-.3px}
+.logo-name em{color:#2563eb;font-style:normal}
+.logo-sub{font-size:10px;color:var(--color-text-tertiary);letter-spacing:.8px;text-transform:uppercase;margin-top:1px}
+.live-badge{display:flex;align-items:center;gap:6px;background:var(--color-background-success);border:0.5px solid var(--color-border-success);border-radius:20px;padding:5px 11px;font-size:11px;font-weight:500;color:var(--color-text-success)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--color-text-success);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.clock-card{background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-radius:var(--border-radius-lg);padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.clock-time{font-family:var(--font-mono);font-size:30px;font-weight:500;color:var(--color-text-info)}
+.clock-date{font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+.nr-label{font-size:10px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.8px;text-align:right}
+.nr-time{font-family:var(--font-mono);font-size:16px;font-weight:500;color:var(--color-text-info);text-align:right;margin-top:3px}
+.nr-cd{font-size:11px;color:var(--color-text-secondary);text-align:right;margin-top:2px}
+
+.sched-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sched-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;position:relative;overflow:hidden}
+.sched-card.ran{background:var(--color-background-success);border-color:var(--color-border-success)}
+.sched-card.next{background:var(--color-background-info);border-color:var(--color-border-info)}
+.sched-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0;background:var(--color-border-tertiary)}
+.sched-card.ran .sched-bar{background:var(--color-text-success)}
+.sched-card.next .sched-bar{background:var(--color-text-info)}
+.sched-lbl{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:var(--color-text-secondary);margin-bottom:3px}
+.sched-hr{font-family:var(--font-mono);font-size:19px;font-weight:500;color:var(--color-text-primary)}
+.sched-st{font-size:11px;font-weight:500;margin-top:5px}
+.sched-card.ran .sched-st{color:var(--color-text-success)}
+.sched-card.next .sched-st{color:var(--color-text-info)}
+.sched-card:not(.ran):not(.next) .sched-st{color:var(--color-text-secondary)}
+.sched-last{font-size:10px;color:var(--color-text-tertiary);margin-top:2px;font-family:var(--font-mono)}
+
+.alert{border-radius:var(--border-radius-lg);padding:12px 14px;margin-bottom:12px;display:none;border:0.5px solid;align-items:flex-start;gap:10px;animation:slideIn .3s ease}
+.alert.show{display:flex}
+.alert.running{background:var(--color-background-info);border-color:var(--color-border-info)}
+.alert.success{background:var(--color-background-success);border-color:var(--color-border-success)}
+.alert.error{background:var(--color-background-danger);border-color:var(--color-border-danger)}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.alert-body{flex:1}
+.alert-title{font-size:13px;font-weight:500}
+.alert.running .alert-title{color:var(--color-text-info)}
+.alert.success .alert-title{color:var(--color-text-success)}
+.alert.error .alert-title{color:var(--color-text-danger)}
+.alert-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px;font-family:var(--font-mono)}
+.alert-close{background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:15px}
+
+.sec-hdr{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.9px;margin-bottom:8px}
+.scripts{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.script-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;transition:border-color .2s}
+.script-card.running{border-color:var(--color-border-info)}
+.script-card.success{border-color:var(--color-border-success)}
+.script-card.error{border-color:var(--color-border-danger)}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.sc-name{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.sc-file{font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono);margin-top:2px}
+.tag{font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.tag-am{background:var(--color-background-info);color:var(--color-text-info);border:0.5px solid var(--color-border-info)}
+.tag-pm{background:var(--color-background-warning);color:var(--color-text-warning);border:0.5px solid var(--color-border-warning)}
+.sc-meta{display:flex;gap:12px;margin-bottom:10px;font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono)}
+.sc-status{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:var(--border-radius-md);margin-bottom:12px;font-size:11px;font-family:var(--font-mono);transition:all .3s}
+.sc-status.idle{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.sc-status.running{background:var(--color-background-info);color:var(--color-text-info)}
+.sc-status.success{background:var(--color-background-success);color:var(--color-text-success)}
+.sc-status.error{background:var(--color-background-danger);color:var(--color-text-danger)}
+.sind{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.idle .sind{background:var(--color-border-secondary)}
+.running .sind{background:var(--color-text-info);animation:blink .6s infinite}
+.success .sind{background:var(--color-text-success)}
+.error .sind{background:var(--color-text-danger)}
+
+.run-btn{width:100%;padding:11px;border-radius:var(--border-radius-md);border:none;font-family:var(--font-sans);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s,transform .1s}
+.btn-blue{background:#2563eb;color:#fff}
+.btn-amber{background:#d97706;color:#fff}
+.run-btn:hover{opacity:.9}
+.run-btn:active{transform:scale(.98)}
+.run-btn:disabled{opacity:.55;cursor:not-allowed}
+
+.refresh-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rc-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.rc-sub{font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono);margin-top:2px}
+.refresh-btn{background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-radius:var(--border-radius-md);padding:8px 14px;color:var(--color-text-info);cursor:pointer;font-family:var(--font-sans);font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;transition:opacity .15s}
+.refresh-btn:hover{opacity:.8}
+.refresh-btn:active{transform:scale(.97)}
+.spin{animation:spin .5s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.log-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:12px}
+.log-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.log-hdr-t{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.log-clr{font-size:11px;color:var(--color-text-tertiary);background:none;border:none;cursor:pointer;font-family:var(--font-mono)}
+.log-clr:hover{color:var(--color-text-danger)}
+.log-body{padding:6px;max-height:160px;overflow-y:auto;font-family:var(--font-mono);font-size:11px}
+.log-row{display:flex;gap:8px;padding:4px 8px;border-radius:6px;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.log-ts{color:var(--color-text-tertiary);flex-shrink:0}
+.log-msg{color:var(--color-text-secondary)}
+.log-msg.ok{color:var(--color-text-success)}
+.log-msg.err{color:var(--color-text-danger)}
+.log-msg.info{color:var(--color-text-info)}
+.log-msg.warn{color:var(--color-text-warning)}
+.log-empty{color:var(--color-text-tertiary);text-align:center;padding:18px;font-family:var(--font-mono);font-size:11px}
+
+.cfg-toggle{width:100%;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:11px 16px;color:var(--color-text-secondary);font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cfg-toggle:hover{color:var(--color-text-primary)}
+.chev{transition:transform .2s;font-size:11px}
+.chev.open{transform:rotate(180deg)}
+.cfg-drawer{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:12px;display:none}
+.cfg-drawer.open{display:block}
+.cfg-grp{margin-bottom:12px}
+.cfg-lbl{font-size:10px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
+.cfg-inp{width:100%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 11px;color:var(--color-text-primary);font-family:var(--font-mono);font-size:11px;outline:none}
+.cfg-inp:focus{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.cfg-save{background:#2563eb;border:none;border-radius:var(--border-radius-md);padding:9px 20px;color:#fff;cursor:pointer;font-family:var(--font-sans);font-size:12px;font-weight:500}
+.spinner{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .6s linear infinite}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--color-text-primary);color:var(--color-background-primary);border-radius:10px;padding:9px 18px;font-size:12px;font-weight:500;transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:999;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+
+<div class="wrap" role="main">
+  <h2 class="sr-only">OpenMind Script Control Panel — remote Python trigger dashboard</h2>
+
+  <div class="hdr">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 22 22" fill="none" width="22" height="22">
+          <circle cx="11" cy="11" r="8.5" stroke="white" stroke-width="1.5" stroke-dasharray="36 8" stroke-linecap="round"/>
+          <circle cx="11" cy="5" r="2" fill="white"/>
+          <circle cx="17" cy="14" r="2" fill="white"/>
+          <circle cx="5" cy="14" r="2" fill="white"/>
+          <line x1="11" y1="7" x2="11" y2="9.3" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="15.3" y1="12.3" x2="13" y2="10.8" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="6.7" y1="12.3" x2="9" y2="10.8" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="11" cy="11" r="2.2" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">Open<em>Mind</em></div>
+        <div class="logo-sub">Script Control Panel</div>
+      </div>
+    </div>
+    <div class="live-badge"><div class="dot"></div><span>Live</span></div>
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="alert-body">
+      <div class="alert-title" id="alertTitle">Running…</div>
+      <div class="alert-sub" id="alertSub"></div>
+    </div>
+    <button class="alert-close" onclick="closeAlert()" aria-label="Close">✕</button>
+  </div>
+
+  <div class="clock-card">
+    <div>
+      <div class="clock-time" id="clockTime">--:--:--</div>
+      <div class="clock-date" id="clockDate">Loading…</div>
+    </div>
+    <div>
+      <div class="nr-label">Next auto run</div>
+      <div class="nr-time" id="nrTime">--:--</div>
+      <div class="nr-cd" id="nrCd">calculating…</div>
+    </div>
+  </div>
+
+  <div class="sched-row">
+    <div class="sched-card" id="sc1card">
+      <div class="sched-bar"></div>
+      <div class="sched-lbl">Schedule 1</div>
+      <div class="sched-hr">01:00 AM</div>
+      <div class="sched-st" id="sc1st">Scheduled</div>
+      <div class="sched-last" id="sc1last">—</div>
+    </div>
+    <div class="sched-card" id="sc2card">
+      <div class="sched-bar"></div>
+      <div class="sched-lbl">Schedule 2</div>
+      <div class="sched-hr">01:00 PM</div>
+      <div class="sched-st" id="sc2st">Scheduled</div>
+      <div class="sched-last" id="sc2last">—</div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">Manual triggers</div>
+  <div class="scripts">
+    <div class="script-card" id="card1">
+      <div class="sc-top">
+        <div>
+          <div class="sc-name" id="sn1">Python Script 1</div>
+          <div class="sc-file" id="sf1">script_1.py</div>
+        </div>
+        <div class="tag tag-am">1:00 AM</div>
+      </div>
+      <div class="sc-meta">
+        <span>Daily auto</span>
+        <span>Last: <span id="lr1">Never</span></span>
+      </div>
+      <div class="sc-status idle" id="sr1"><div class="sind"></div><span id="st1">Idle — waiting for trigger</span></div>
+      <button class="run-btn btn-blue" id="btn1" onclick="trigger(1)" aria-label="Run Script 1">
+        <span id="bc1"><i class="ti ti-player-play" aria-hidden="true"></i> Run Script 1</span>
+      </button>
+    </div>
+    <div class="script-card" id="card2">
+      <div class="sc-top">
+        <div>
+          <div class="sc-name" id="sn2">Python Script 2</div>
+          <div class="sc-file" id="sf2">script_2.py</div>
+        </div>
+        <div class="tag tag-pm">1:00 PM</div>
+      </div>
+      <div class="sc-meta">
+        <span>Daily auto</span>
+        <span>Last: <span id="lr2">Never</span></span>
+      </div>
+      <div class="sc-status idle" id="sr2"><div class="sind"></div><span id="st2">Idle — waiting for trigger</span></div>
+      <button class="run-btn btn-amber" id="btn2" onclick="trigger(2)" aria-label="Run Script 2">
+        <span id="bc2"><i class="ti ti-player-play" aria-hidden="true"></i> Run Script 2</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="refresh-card">
+    <div>
+      <div class="rc-title">Manual status refresh</div>
+      <div class="rc-sub" id="lastRef">Last refreshed: —</div>
+    </div>
+    <button class="refresh-btn" onclick="manualRefresh()" aria-label="Refresh status">
+      <i class="ti ti-refresh" id="refIco" aria-hidden="true"></i> Refresh
+    </button>
+  </div>
+
+  <div class="sec-hdr">Activity log</div>
+  <div class="log-card">
+    <div class="log-hdr">
+      <div class="log-hdr-t"><i class="ti ti-list" aria-hidden="true"></i> Event history</div>
+      <button class="log-clr" onclick="clearLog()">Clear</button>
+    </div>
+    <div class="log-body" id="logBody"><div class="log-empty">No events yet</div></div>
+  </div>
+
+  <button class="cfg-toggle" onclick="toggleCfg()" aria-expanded="false" id="cfgBtn">
+    <span><i class="ti ti-settings" aria-hidden="true"></i> Configuration</span>
+    <span class="chev" id="chev">▼</span>
+  </button>
+  <div class="cfg-drawer" id="cfgDrawer">
+    <div class="cfg-grp">
+      <div class="cfg-lbl">Script 1 — Power Automate webhook URL</div>
+      <input class="cfg-inp" id="cu1" type="url" placeholder="https://prod-xx.logic.azure.com/workflows/...">
+    </div>
+    <div class="cfg-grp">
+      <div class="cfg-lbl">Script 2 — Power Automate webhook URL</div>
+      <input class="cfg-inp" id="cu2" type="url" placeholder="https://prod-xx.logic.azure.com/workflows/...">
+    </div>
+    <div class="cfg-grp">
+      <div class="cfg-lbl">Script 1 display name</div>
+      <input class="cfg-inp" id="cn1" type="text" placeholder="Python Script 1">
+    </div>
+    <div class="cfg-grp">
+      <div class="cfg-lbl">Script 2 display name</div>
+      <input class="cfg-inp" id="cn2" type="text" placeholder="Python Script 2">
+    </div>
+    <button class="cfg-save" onclick="saveCfg()">Save configuration</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const S={url1:'',url2:'',name1:'Python Script 1',name2:'Python Script 2',lr1:null,lr2:null,logs:[]};
+const autoRan={s1:'',s2:''};
+
+function init(){
+  loadCfg();
+  startClock();
+  updateSched();
+  setInterval(updateSched,30000);
+  setInterval(checkAuto,30000);
+  log('info','OpenMind panel initialized. Ready.');
+}
+
+function loadCfg(){
+  try{
+    const c=JSON.parse(localStorage.getItem('om2')||'{}');
+    S.url1=c.url1||'';S.url2=c.url2||'';
+    S.name1=c.name1||'Python Script 1';S.name2=c.name2||'Python Script 2';
+    S.lr1=c.lr1?new Date(c.lr1):null;S.lr2=c.lr2?new Date(c.lr2):null;
+  }catch(e){}
+  applyNames();renderLR();
+}
+function applyNames(){
+  document.getElementById('sn1').textContent=S.name1;
+  document.getElementById('sn2').textContent=S.name2;
+  document.getElementById('cu1').value=S.url1;
+  document.getElementById('cu2').value=S.url2;
+  document.getElementById('cn1').value=S.name1;
+  document.getElementById('cn2').value=S.name2;
+  document.getElementById('bc1').innerHTML=`<i class="ti ti-player-play" aria-hidden="true"></i> Run ${S.name1}`;
+  document.getElementById('bc2').innerHTML=`<i class="ti ti-player-play" aria-hidden="true"></i> Run ${S.name2}`;
+}
+function saveCfg(){
+  S.url1=document.getElementById('cu1').value.trim();
+  S.url2=document.getElementById('cu2').value.trim();
+  S.name1=document.getElementById('cn1').value.trim()||'Python Script 1';
+  S.name2=document.getElementById('cn2').value.trim()||'Python Script 2';
+  persist();applyNames();
+  toast('Configuration saved','ok');log('info','Configuration saved.');
+}
+function persist(){
+  try{localStorage.setItem('om2',JSON.stringify({url1:S.url1,url2:S.url2,name1:S.name1,name2:S.name2,lr1:S.lr1,lr2:S.lr2}));}catch(e){}
+}
+function toggleCfg(){
+  const d=document.getElementById('cfgDrawer'),c=document.getElementById('chev'),b=document.getElementById('cfgBtn');
+  const o=d.classList.toggle('open');c.classList.toggle('open',o);b.setAttribute('aria-expanded',o);
+}
+
+function startClock(){
+  function tick(){
+    const n=new Date();
+    document.getElementById('clockTime').textContent=n.toTimeString().slice(0,8);
+    document.getElementById('clockDate').textContent=n.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'short',day:'numeric'});
+    const t1=new Date(n);t1.setHours(1,0,0,0);
+    const t2=new Date(n);t2.setHours(13,0,0,0);
+    if(t1<=n)t1.setDate(t1.getDate()+1);
+    if(t2<=n)t2.setDate(t2.getDate()+1);
+    const nxt=t1<t2?t1:t2;const lbl=t1<t2?'01:00 AM':'01:00 PM';
+    const diff=nxt-n;
+    const h=Math.floor(diff/3600000);const m=Math.floor((diff%3600000)/60000);const s=Math.floor((diff%60000)/1000);
+    document.getElementById('nrTime').textContent=lbl;
+    document.getElementById('nrCd').textContent=`in ${h}h ${m}m ${s}s`;
+  }
+  tick();setInterval(tick,1000);
+}
+
+function updateSched(){
+  const now=new Date();const h=now.getHours();
+  const ran1=h>1||(h===1&&now.getMinutes()>0);
+  const ran2=h>13||(h===13&&now.getMinutes()>0);
+  const c1=document.getElementById('sc1card');const c2=document.getElementById('sc2card');
+  c1.className='sched-card '+(ran1?'ran':'next');
+  c2.className='sched-card '+(ran2?'ran':'next');
+  document.getElementById('sc1st').textContent=ran1?'✓ Ran today':'⏰ Up next';
+  document.getElementById('sc2st').textContent=ran2?'✓ Ran today':'⏰ Up next';
+}
+
+function renderLR(){
+  const fmt=d=>d?d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'Never';
+  document.getElementById('lr1').textContent=fmt(S.lr1);
+  document.getElementById('lr2').textContent=fmt(S.lr2);
+  document.getElementById('sc1last').textContent=S.lr1?'Last: '+fmt(S.lr1):'—';
+  document.getElementById('sc2last').textContent=S.lr2?'Last: '+fmt(S.lr2):'—';
+}
+
+function checkAuto(){
+  const now=new Date();const h=now.getHours();const m=now.getMinutes();const today=now.toDateString();
+  if(h===1&&m===0&&autoRan.s1!==today){autoRan.s1=today;trigger(1,true);}
+  if(h===13&&m===0&&autoRan.s2!==today){autoRan.s2=today;trigger(2,true);}
+}
+
+async function trigger(n,auto=false){
+  const url=n===1?S.url1:S.url2;const name=n===1?S.name1:S.name2;
+  const btn=document.getElementById('btn'+n);const card=document.getElementById('card'+n);
+  const sr=document.getElementById('sr'+n);const st=document.getElementById('st'+n);
+  const bc=document.getElementById('bc'+n);const src=auto?'Auto schedule':'Manual';
+  if(!url){toast('Paste webhook URL in config first','warn');log('warn',`${name}: No webhook URL.`);return;}
+  btn.disabled=true;
+  bc.innerHTML=`<div class="spinner"></div>Sending…`;
+  card.className='script-card running';sr.className='sc-status running';
+  st.textContent=`${src} → Sending to Power Automate…`;
+  showAlert('running',`${name} — triggering…`,`${src} · ${new Date().toLocaleTimeString('en-IN')}`);
+  log('info',`[${src}] Triggering "${name}"…`);
+  try{
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({script:n,name,trigger:auto?'scheduled':'manual',timestamp:new Date().toISOString(),source:'openmind-panel'})});
+    const now=new Date();
+    if(res.ok||res.status===202){
+      if(n===1)S.lr1=now;else S.lr2=now;
+      persist();renderLR();updateSched();
+      card.className='script-card success';sr.className='sc-status success';
+      st.textContent=`✓ Triggered at ${now.toLocaleTimeString('en-IN')}`;
+      showAlert('success',`${name} — triggered successfully!`,`HTTP ${res.status} · ${now.toLocaleTimeString('en-IN')} · Power Automate accepted`);
+      log('ok',`"${name}" OK · HTTP ${res.status} · ${now.toLocaleTimeString('en-IN')}`);
+      toast(`${name} is running!`,'ok');
+      setTimeout(()=>{card.className='script-card';sr.className='sc-status idle';st.textContent=`Last run: ${now.toLocaleTimeString('en-IN')} — idle`;},8000);
+    }else throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  }catch(err){
+    card.className='script-card error';sr.className='sc-status error';
+    st.textContent=`✗ Failed: ${err.message}`;
+    showAlert('error',`${name} — failed`,err.message);
+    log('err',`"${name}" FAILED: ${err.message}`);
+    toast(`Error: ${err.message}`,'err');
+    setTimeout(()=>{card.className='script-card';sr.className='sc-status idle';st.textContent='Idle — last run failed';},10000);
+  }
+  btn.disabled=false;
+  bc.innerHTML=`<i class="ti ti-player-play" aria-hidden="true"></i> Run ${name}`;
+}
+
+function manualRefresh(){
+  const ico=document.getElementById('refIco');ico.classList.add('spin');
+  setTimeout(()=>ico.classList.remove('spin'),500);
+  const now=new Date();
+  document.getElementById('lastRef').textContent='Last refreshed: '+now.toLocaleTimeString('en-IN');
+  updateSched();renderLR();log('info','Manual refresh — status updated.');toast('Status refreshed','info');
+}
+
+let alertTimer;
+function showAlert(type,title,sub){
+  const b=document.getElementById('alertBox');
+  b.className='alert show '+type;
+  document.getElementById('alertTitle').textContent=title;
+  document.getElementById('alertSub').textContent=sub;
+  clearTimeout(alertTimer);
+  if(type!=='running')alertTimer=setTimeout(closeAlert,8000);
+}
+function closeAlert(){document.getElementById('alertBox').classList.remove('show');}
+
+function log(type,msg){
+  const ts=new Date().toTimeString().slice(0,8);
+  S.logs.unshift({type,msg,ts});if(S.logs.length>60)S.logs.pop();
+  const b=document.getElementById('logBody');
+  b.innerHTML=S.logs.map(l=>`<div class="log-row"><span class="log-ts">[${l.ts}]</span><span class="log-msg ${l.type}">${l.msg}</span></div>`).join('');
+}
+function clearLog(){S.logs=[];document.getElementById('logBody').innerHTML='<div class="log-empty">No events yet</div>';}
+
+let toastT;
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast show';
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+init();
+</script>
